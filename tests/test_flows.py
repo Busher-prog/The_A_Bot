@@ -21,17 +21,27 @@ async def test_plain_start(env, content):
     assert session.to(MANAGER.id) == []  # plain /start is not a lead card (as before)
 
 
-async def test_ybc_qr_shows_event_screen_and_notifies_ksenia(env, content):
+async def test_qr_link_shows_event_screen_and_notifies_ksenia(env, content):
+    dp, bot, session, storage = env
+    await dp.feed_update(bot, msg("/start iam_lisbon"))
+    m = session.to(CLIENT.id)[-1]
+    assert m.text == content.screens["iam"].text
+    card = session.to(MANAGER.id)[-1]
+    assert "Новый лид" in card.text and "I AM. IN" in card.text and "chat_id: 777" in card.text
+    assert card.reply_markup.inline_keyboard[0][0].url == "https://t.me/olena"
+    assert storage.user(CLIENT.id)["source"] == "iam_lisbon"
+    assert journal(storage, "inbox.jsonl")[-1]["event"] == "deeplink_start"
+
+
+async def test_ybc_link_is_switched_off(env, content):
+    """?start=ybc_lisbon now opens the regular screen, no YBC tag, no lead card."""
     dp, bot, session, storage = env
     await dp.feed_update(bot, msg("/start ybc_lisbon"))
     m = session.to(CLIENT.id)[-1]
-    assert m.text == content.screens["ybc"].text
-    assert labels(m)[0] == content.buttons.photos
-    card = session.to(MANAGER.id)[-1]
-    assert "Новый лид" in card.text and "YBC Lisbon" in card.text and "chat_id: 777" in card.text
-    assert card.reply_markup.inline_keyboard[0][0].url == "https://t.me/olena"
-    assert storage.user(CLIENT.id)["source"] == "ybc_lisbon"
-    assert journal(storage, "inbox.jsonl")[-1]["event"] == "deeplink_start"
+    assert m.text == content.screens["direct"].text
+    assert content.buttons.photos not in labels(m)
+    assert session.to(MANAGER.id) == []
+    assert "source" not in storage.user(CLIENT.id)
 
 
 async def test_photos_and_consult_only_on_ybc(env, content):

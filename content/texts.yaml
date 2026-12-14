@@ -46,7 +46,9 @@ screens:
     - id: seg_other
       label: 🤔 Інше питання
   ybc:
-    start_param: ybc_lisbon
+    # ВИМКНЕНО: посилання ?start=ybc_lisbon тепер відкриває звичайний екран.
+    # Щоб увімкнути знову - напишіть тут: start_param: ybc_lisbon
+    start_param: null
     label: YBC Lisbon · річниця 08.11.2026
     lead_title: Лид с YBC Lisbon
     group: common

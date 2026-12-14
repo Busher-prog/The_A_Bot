@@ -10,7 +10,7 @@ def test_texts_file_is_valid(content):
 
 
 def test_old_qr_links_still_known(content):
-    for param in ("ybc_lisbon", "iam_lisbon", "relocate", "hayat_webinar_13jun"):
+    for param in ("iam_lisbon", "relocate", "hayat_webinar_13jun"):  # ybc_lisbon is switched off
         key, screen = content.screen_by_start_param(param)
         assert screen.start_param == param
 
